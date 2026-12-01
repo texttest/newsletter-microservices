@@ -72,8 +72,22 @@ def replay_for_servers(replayDir, testenv):
             capturemock.replay_for_server(replayFile=replayFile, recordFile=os.path.basename(replayFile),
                                           serverAddress=testenv.get(server_var))
 
+NO_SERVICES_MESSAGE = """No services were selected, so there is nothing to test.
+Select at least one service whose code should be run for real (the others replay recorded interactions):
+  - on the command line, give -<service> <folder>, e.g.
+      texttestc -a news -con -users "$TEXTTEST_HOME/users" -newsletter "$TEXTTEST_HOME/newsletter" -greeting "$TEXTTEST_HOME/greeting"
+  - in the GUI, fill in the service fields on the Running tab.
+Each folder must contain src/<service>.py."""
+
+
 def run_backend():
     logging.basicConfig(level=logging.DEBUG, filename="fixture.log")
+    service_info = find_service_info()
+    if not service_info:
+        svc_vars = {k: v for k, v in os.environ.items() if k.startswith("SVC_")}
+        logging.debug(f"no services found, SVC_ variables were {svc_vars}")
+        print(NO_SERVICES_MESSAGE, file=sys.stderr)
+        sys.exit(1)
     replayFile = os.getenv("TEXTTEST_CAPTUREMOCK_REPLAY")
     replayDir = os.path.dirname(replayFile) if replayFile else None
     testenv = os.environ.copy()
@@ -82,7 +96,6 @@ def run_backend():
     record = capturemock.texttest_is_recording()
     swagger_record_file, swagger_record_url = None, None
     try:
-        service_info = find_service_info()
         for i, (service, source, dependencies, schema) in enumerate(service_info):
             if schema:
                 dbname = service + "db_" + str(os.getpid())

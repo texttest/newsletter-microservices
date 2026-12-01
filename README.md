@@ -47,6 +47,14 @@ There are three test cases provided, for the three main use cases:
 
 You should verify that you can run the tests and that they pass in "Replay" mode. When you do this, TextTest will run tests in parallel up to the number of CPUs you have on your machine. Each test case runs an entirely separate instance of the whole microservices system, including separate databases. This is why the tests take a little time to run. Each test case will wait to create a new database, start three services, trigger the endpoint via swagger, collect the results and evaluate whether the test passed.
 
+### Running from the command line
+
+The GUI fills in the service folders for you, but on the command line you must name each service you want to run with a `-<service> <folder>` option. With TEXTTEST_HOME set to the repo root:
+
+    texttestc -d "$TEXTTEST_HOME" -a news -con -users "$TEXTTEST_HOME/users" -newsletter "$TEXTTEST_HOME/newsletter" -greeting "$TEXTTEST_HOME/greeting"
+
+Leave an option out to replay that service from recorded data instead (for example, give only `-greeting`). If you give none of them there is nothing to test, so every test fails with a message in stderr explaining this.
+
 ### Speeding up the tests - Running only some of the services
 
 If you are working on, say, the logic in the Greeting service, you may not need to run the real versions of the other two service. In this case you can set those services to replay via capturemock. On the "Running" tab, there is a dropdown for each service where you can specify whether to run against the real code, or leave blank to run against recorded interactions. If you put the Users and Newsletter services to blank, the test will run much faster because it will only start the Greeting service. You will still be able to test your changes. The tests will only fail if you change something about the public interface of the service. This can be very useful when you're refactoring, or when you want to see what functionality will be impacted by a change.
